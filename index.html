@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบันทึกการทำงานระหว่างเรียน</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kanit', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #1e3a8a 0%, #7f1d1d 100%); }
+        .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen gradient-bg flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl card-shadow p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <h1 class="text-2xl font-bold text-gray-800 mb-2">ระบบบันทึกการทำงานระหว่างเรียน</h1>
+                <p class="text-gray-600">มหาวิทยาลัยราชภัฏสงขลา</p>
+                <p class="text-sm text-gray-500">สาขาวิศวกรรมโลจิสติกส์</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">ชื่อ-นามสกุล</label>
+                    <input type="text" id="loginName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="กรอกชื่อ-นามสกุล" required>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">รหัสนักศึกษา</label>
+                    <input type="text" id="loginCode" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="กรอกรหัสนักศึกษา" required>
+                </div>
+                
+                <button type="submit" class="w-full bg-blue-800 hover:bg-blue-900 text-white font-medium py-3 px-4 rounded-lg transition duration-200">
+                    เข้าสู่ระบบ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="hidden min-h-screen bg-gray-50">
+        <!-- Header -->
+        <header class="gradient-bg text-white p-4 sticky top-0 z-50">
+            <div class="container mx-auto flex justify-between items-center">
+                <div>
+                    <h1 class="text-xl font-bold">ระบบบันทึกการทำงานระหว่างเรียน</h1>
+                    <p class="text-sm opacity-90" id="userInfo"></p>
+                </div>
+                <button id="logoutBtn" class="bg-red-700 hover:bg-red-800 px-4 py-2 rounded-lg text-sm transition duration-200">
+                    ออกจากระบบ
+                </button>
+            </div>
+        </header>
+
+        <div class="container mx-auto p-4 max-w-6xl">
+            <!-- Work Entry Form -->
+            <div class="bg-white rounded-xl card-shadow p-6 mb-8">
+                <h2 class="text-xl font-semibold text-gray-800 mb-6">บันทึกข้อมูลการทำงาน</h2>
+                
+                <form id="workForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">วัน/เดือน/ปี</label>
+                        <input type="date" id="workDate" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">เวลาเข้า</label>
+                        <input type="time" id="timeIn" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">เวลาออก</label>
+                        <input type="time" id="timeOut" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    
+                    <div class="md:col-span-2 lg:col-span-3">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">รายละเอียดงานที่ปฏิบัติ</label>
+                        <textarea id="workDetails" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="อธิบายงานที่ทำ..." required></textarea>
+                    </div>
+                    
+                    <div class="md:col-span-2 lg:col-span-3">
+                        <button type="submit" class="bg-blue-800 hover:bg-blue-900 text-white font-medium py-3 px-6 rounded-lg transition duration-200">
+                            บันทึกข้อมูล
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Work History -->
+            <div class="bg-white rounded-xl card-shadow p-6">
+                <h2 class="text-xl font-semibold text-gray-800 mb-6">ประวัติการทำงาน</h2>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full table-auto">
+                        <thead>
+                            <tr class="bg-gray-50">
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">ลำดับ</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">ชื่อ-นามสกุล</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">วัน/เดือน/ปี</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">เวลาเข้า</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">เวลาออก</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">ชั่วโมงรวม</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">รายละเอียดงาน</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">สถานะ</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium text-gray-700" id="actionHeader">การจัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="workHistoryTable">
+                            <!-- Work entries will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="gradient-bg text-white text-center py-6 mt-12">
+            <p class="text-sm">สาขาวิศวกรรมโลจิสติกส์</p>
+            <p class="text-xs opacity-75 mt-1">มหาวิทยาลัยราชภัฏสงขลา</p>
+        </footer>
+    </div>
+
+    <script>
+        // User database
+        const users = {
+            '664906032': 'นัสรีน ชูสง',
+            '664906033': 'นุรฮีดายะฮ์ จูมะ',
+            '664906040': 'รอกิ๊บ อิสเฮาะ',
+            '664906041': 'สมโชค ทองสีดำ',
+            '664906051': 'อดิศร ยังโยมร',
+            '664906052': 'อารีน่า ยาโย๊บ',
+            '664906058': 'นภัสกร สงแก้ว',
+            '664906060': 'พัชรา แสงแก้ว',
+            '594907008': 'ณัฐพงษ์ สูงใหญ่' // Admin
+        };
+
+        let currentUser = null;
+        let isAdmin = false;
+        let workEntries = JSON.parse(localStorage.getItem('workEntries')) || [];
+
+        // Login functionality
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('loginName').value.trim();
+            const code = document.getElementById('loginCode').value.trim();
+            
+            if (users[code] && users[code] === name) {
+                currentUser = { name, code };
+                isAdmin = code === '594907008';
+                
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                document.getElementById('userInfo').textContent = `${name} (${code})`;
+                
+                // Hide action column for non-admin users
+                if (!isAdmin) {
+                    document.getElementById('actionHeader').style.display = 'none';
+                }
+                
+                loadWorkHistory();
+                
+                Swal.fire({
+                    icon: 'success',
+                    title: 'เข้าสู่ระบบสำเร็จ!',
+                    text: `ยินดีต้อนรับ ${name}`,
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เข้าสู่ระบบไม่สำเร็จ',
+                    text: 'ชื่อหรือรหัสนักศึกษาไม่ถูกต้อง'
+                });
+            }
+        });
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            Swal.fire({
+                title: 'ต้องการออกจากระบบ?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'ออกจากระบบ',
+                cancelButtonText: 'ยกเลิก'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    currentUser = null;
+                    isAdmin = false;
+                    document.getElementById('loginScreen').classList.remove('hidden');
+                    document.getElementById('mainApp').classList.add('hidden');
+                    document.getElementById('loginForm').reset();
+                }
+            });
+        });
+
+        // Work form submission
+        document.getElementById('workForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const workDate = document.getElementById('workDate').value;
+            const timeIn = document.getElementById('timeIn').value;
+            const timeOut = document.getElementById('timeOut').value;
+            const workDetails = document.getElementById('workDetails').value;
+            
+            // Calculate total hours
+            const timeInMinutes = timeToMinutes(timeIn);
+            const timeOutMinutes = timeToMinutes(timeOut);
+            let totalMinutes = timeOutMinutes - timeInMinutes;
+            
+            if (totalMinutes < 0) {
+                totalMinutes += 24 * 60; // Handle overnight work
+            }
+            
+            const totalHours = Math.floor(totalMinutes / 60);
+            const remainingMinutes = totalMinutes % 60;
+            const totalHoursText = `${totalHours}:${remainingMinutes.toString().padStart(2, '0')}`;
+            
+            const newEntry = {
+                id: Date.now(),
+                name: currentUser.name,
+                code: currentUser.code,
+                date: workDate,
+                timeIn: timeIn,
+                timeOut: timeOut,
+                totalHours: totalHoursText,
+                details: workDetails,
+                status: 'pending',
+                timestamp: new Date().toISOString()
+            };
+            
+            workEntries.push(newEntry);
+            localStorage.setItem('workEntries', JSON.stringify(workEntries));
+            
+            // Reset form
+            document.getElementById('workForm').reset();
+            
+            // Reload history
+            loadWorkHistory();
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'บันทึกข้อมูลสำเร็จ!',
+                text: 'ข้อมูลการทำงานได้รับการบันทึกแล้ว',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        });
+
+        // Helper function to convert time to minutes
+        function timeToMinutes(time) {
+            const [hours, minutes] = time.split(':').map(Number);
+            return hours * 60 + minutes;
+        }
+
+        // Load work history
+        function loadWorkHistory() {
+            const tableBody = document.getElementById('workHistoryTable');
+            tableBody.innerHTML = '';
+            
+            // Filter entries based on user role
+            let entriesToShow = workEntries;
+            if (!isAdmin) {
+                entriesToShow = workEntries.filter(entry => entry.code === currentUser.code);
+            }
+            
+            // Sort by timestamp (newest first)
+            entriesToShow.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            entriesToShow.forEach((entry, index) => {
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                
+                const statusClass = entry.status === 'completed' ? 'bg-green-500' : 'bg-orange-500';
+                const statusText = entry.status === 'completed' ? 'ดำเนินการสำเร็จ' : 'กำลังดำเนินการ';
+                
+                row.innerHTML = `
+                    <td class="px-4 py-3 text-sm">${index + 1}</td>
+                    <td class="px-4 py-3 text-sm">${entry.name}</td>
+                    <td class="px-4 py-3 text-sm">${new Date(entry.date).toLocaleDateString('th-TH')}</td>
+                    <td class="px-4 py-3 text-sm">${entry.timeIn}</td>
+                    <td class="px-4 py-3 text-sm">${entry.timeOut}</td>
+                    <td class="px-4 py-3 text-sm font-medium">${entry.totalHours}</td>
+                    <td class="px-4 py-3 text-sm max-w-xs truncate" title="${entry.details}">${entry.details}</td>
+                    <td class="px-4 py-3">
+                        <span class="px-3 py-1 rounded-full text-xs font-medium text-white ${statusClass}">
+                            ${statusText}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 ${!isAdmin ? 'hidden' : ''}">
+                        ${isAdmin ? `
+                            <div class="flex space-x-2">
+                                ${entry.status === 'pending' ? `
+                                    <button onclick="updateStatus(${entry.id})" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-xs transition duration-200">
+                                        อนุมัติ
+                                    </button>
+                                ` : ''}
+                                <button onclick="deleteEntry(${entry.id})" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs transition duration-200">
+                                    ลบ
+                                </button>
+                            </div>
+                        ` : ''}
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Update status (admin only)
+        function updateStatus(entryId) {
+            const entryIndex = workEntries.findIndex(entry => entry.id === entryId);
+            if (entryIndex !== -1) {
+                workEntries[entryIndex].status = 'completed';
+                localStorage.setItem('workEntries', JSON.stringify(workEntries));
+                loadWorkHistory();
+                
+                Swal.fire({
+                    icon: 'success',
+                    title: 'อนุมัติสำเร็จ!',
+                    text: 'สถานะได้รับการอัปเดตแล้ว',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+            }
+        }
+
+        // Delete entry (admin only)
+        function deleteEntry(entryId) {
+            Swal.fire({
+                title: 'ต้องการลบข้อมูลนี้?',
+                text: 'การลบจะไม่สามารถกู้คืนได้',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'ลบ',
+                cancelButtonText: 'ยกเลิก'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    workEntries = workEntries.filter(entry => entry.id !== entryId);
+                    localStorage.setItem('workEntries', JSON.stringify(workEntries));
+                    loadWorkHistory();
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'ลบข้อมูลสำเร็จ!',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                }
+            });
+        }
+
+        // Set today's date as default
+        document.getElementById('workDate').valueAsDate = new Date();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98408d7e0601fcfc',t:'MTc1ODY5ODc3Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
